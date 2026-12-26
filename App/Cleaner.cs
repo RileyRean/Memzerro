@@ -4,7 +4,7 @@ using StandbyCore;
 
 namespace StandbyApp
 {
-    // Runs the shared rules (Core/) every few seconds.
+    // Runs the shared rules (StandbyCore in External/RogControl) every few seconds.
     public class Cleaner
     {
         const int EveryMs = 5000, FoldersEvery = 60;

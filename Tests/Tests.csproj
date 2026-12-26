@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The parts that need no Windows; runs on any system. RogControl compiles the .cs files of this folder into its own tests. -->
+  <!-- The parts that need no Windows; runs on any system. The tests are those of the shared cleaner in RogControl. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -12,6 +12,9 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
-    <Compile Include="../Core/*.cs" LinkBase="Core" />
+    <Compile Include="../External/RogControl/StandbyCore/**/*.cs" LinkBase="StandbyCore" />
   </ItemGroup>
+  <Target Name="CheckRogControl" BeforeTargets="CoreCompile" Condition="!Exists('../External/RogControl/StandbyCore/StandbyMemory.cs')">
+    <Error Text="External/RogControl is empty. Run: git submodule update --init" />
+  </Target>
 </Project>

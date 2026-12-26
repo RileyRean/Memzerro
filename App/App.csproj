@@ -17,10 +17,14 @@
     <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\Core\*.cs" LinkBase="Core" />
+    <!-- The cleaner itself, shared with RogControl (a git submodule) -->
+    <Compile Include="..\External\RogControl\StandbyCore\*.cs" LinkBase="StandbyCore" />
     <Resource Include="..\Assets\app.ico" Link="app.ico" />
     <!-- Barlow, the window's font (OFL, Assets/Fonts/OFL.txt) -->
     <Resource Include="..\Assets\Fonts\*.ttf" LinkBase="Assets\Fonts" />
     <Resource Include="..\Assets\Fonts\OFL.txt" Link="Assets\Fonts\OFL.txt" />
   </ItemGroup>
+  <Target Name="CheckRogControl" BeforeTargets="CoreCompile" Condition="!Exists('../External/RogControl/StandbyCore/StandbyMemory.cs')">
+    <Error Text="External/RogControl is empty. Run: git submodule update --init" />
+  </Target>
 </Project>

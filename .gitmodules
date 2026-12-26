@@ -1,0 +1,4 @@
+[submodule "External/RogControl"]
+	path = External/RogControl
+	url = https://github.com/RileyRean/RogControl
+	branch = main
