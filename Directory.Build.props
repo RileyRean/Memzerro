@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- The app's name. Change it only here: the window, tray, program file, data folder, logon task and installer all follow. README.md has it too. -->
+    <AppName>Memzerro</AppName>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

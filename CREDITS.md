@@ -1,0 +1,7 @@
+# Credits
+
+| Project | Author | License | What is used from it |
+|---|---|---|---|
+| [MemInfo](https://github.com/zodiacon/WindowsInternals) (Windows Internals tools) | Pavel Yosifovich and Alex Ionescu | MIT | The map of standby memory: the Windows calls, versions and data layouts that say what each page of memory holds and the names of the files. |
+| [phnt](https://github.com/winsiderss/phnt) (System Informer's headers) | Winsider Seminars & Solutions and contributors | MIT | The call that reads and cleans the standby list and its commands. |
+| [RogControl](https://github.com/RileyRean/RogControl) | RileyRean | GPL-3.0-or-later | The cleaner itself (`Core/`), the look of the window and the autostart stub. |

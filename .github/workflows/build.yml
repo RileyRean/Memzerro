@@ -1,0 +1,74 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Name and version
+        shell: pwsh
+        run: |
+          $name = dotnet msbuild App/App.csproj -getProperty:AppName
+          $ver = dotnet msbuild App/App.csproj -getProperty:Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $ver = $env:GITHUB_REF_NAME.TrimStart('v') }
+          if ($ver -notmatch '^\d+(\.\d+){1,3}$') { Write-Error "$ver is not a version like 1.0.0"; exit 1 }
+          "APP=$name" >> $env:GITHUB_ENV
+          "VER=$ver" >> $env:GITHUB_ENV
+
+      - name: Test
+        run: dotnet test Tests -c Release
+
+      # With its own .NET, so nothing else has to be installed.
+      - name: Publish
+        run: dotnet publish App -c Release -r win-x64 --self-contained true -p:Version=${{ env.VER }} -o publish
+
+      - name: Build the autostart stub
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" >nul
+          cl /nologo /O1 /MT /W4 /DUNICODE /D_UNICODE /DTARGET=L\"%APP%.exe\" Autostart\autostart.c /Fo:"%RUNNER_TEMP%\autostart.obj" /Fe:publish\%APP%.Autostart.exe
+          if errorlevel 1 exit /b 1
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/DAppName=$env:APP" "/DAppVer=$env:VER" Installer\setup.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $h = (Get-FileHash "$env:APP-Setup.exe" -Algorithm SHA256).Hash.ToLower()
+          "$h  $env:APP-Setup.exe" | Out-File -Encoding ascii "$env:APP-Setup.exe.sha256"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: setup
+          path: '*-Setup.exe*'
+          if-no-files-found: error
+
+  # A tag such as v1.0.0 makes a release.
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: setup
+      - run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes *-Setup.exe*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
