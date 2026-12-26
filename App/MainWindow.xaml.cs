@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -15,7 +16,7 @@ namespace StandbyApp
     public partial class MainWindow : Window
     {
         const int Shown = 15;
-        static readonly Brush Fill = new SolidColorBrush(Color.FromRgb(0x7C, 0x86, 0x94));
+        static readonly Brush Fill = Colour(0x7C8694), Muted = Colour(0xB2B9C3), Calm = Colour(0x3FAE86), Playing = Colour(0xE0912A);
         readonly Cleaner _c;
         readonly DispatcherTimer _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         bool _reading;
@@ -24,7 +25,11 @@ namespace StandbyApp
         {
             _c = c;
             InitializeComponent();
-            Title = App.Name;
+            Title = Wordmark.Text = App.Name;
+            StateChanged += (s, a) => MaxState();
+            MaxState();
+            ((RadioButton)Nav.Children[0]).IsChecked = true;
+            foreach (ScrollViewer page in Pages.Children) page.PreviewMouseWheel += Wheel;
             Fields();
             string problem = Autostart.Problem();
             WithWindows.IsEnabled = problem == null;
@@ -36,6 +41,50 @@ namespace StandbyApp
             Closing += (s, a) => Save();
             Closed += (s, a) => _timer.Stop();
         }
+
+        static Brush Colour(int rgb)
+        {
+            var b = new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+            b.Freeze();
+            return b;
+        }
+
+        // ---------- the frame ----------
+
+        // The pages are in the order of the list on the left.
+        void Go(object sender, RoutedEventArgs a)
+        {
+            int at = Nav.Children.IndexOf((UIElement)sender);
+            for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == at ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // The page also scrolls over a text box, unless that box can still scroll itself in that direction.
+        static void Wheel(object sender, MouseWheelEventArgs a)
+        {
+            var page = (ScrollViewer)sender;
+            for (var d = a.OriginalSource as DependencyObject; d != null && d != page; d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            {
+                var inner = d as ScrollViewer;
+                if (inner != null && (a.Delta > 0 ? inner.VerticalOffset > 0 : inner.VerticalOffset < inner.ScrollableHeight)) return;
+            }
+            page.ScrollToVerticalOffset(page.VerticalOffset - a.Delta);
+            a.Handled = true;
+        }
+
+        // Windows lets a maximised window without its own frame reach over the edges of the screen.
+        void MaxState()
+        {
+            bool max = WindowState == WindowState.Maximized;
+            Root.Margin = max ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
+            MaxButton.Tag = Geometry.Parse(max ? "M0,2 H8 V10 H0 Z M2,2 V0 H10 V8 H8" : "M0,0 H10 V10 H0 Z");
+            MaxButton.ToolTip = max ? "Restore" : "Maximize";
+        }
+
+        void Minimize(object sender, RoutedEventArgs a) { WindowState = WindowState.Minimized; }
+        void Maximize(object sender, RoutedEventArgs a) { WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized; }
+        void CloseWindow(object sender, RoutedEventArgs a) { Close(); }
+
+        // ---------- settings ----------
 
         void Fields()
         {
@@ -74,6 +123,7 @@ namespace StandbyApp
             _c.Changed(s);
             s.Save();
             Fields();
+            ShowState();
         }
 
         async void StartChanged(object sender, RoutedEventArgs a)
@@ -92,18 +142,32 @@ namespace StandbyApp
             try
             {
                 var m = await Task.Run(() => StandbyMemory.Read());
-                Bar.Visibility = m.Ok ? Visibility.Visible : Visibility.Collapsed;
+                UseCard.Visibility = m.Ok ? Visibility.Visible : Visibility.Collapsed;
                 // The few modified pages wait to be written to the drive; they count as in use here.
                 long used = m.InUseMb + m.ModifiedMb;
                 long[] parts = { used, m.StandbyMb, m.FreeMb };
                 for (int i = 0; i < 3; i++) Bar.ColumnDefinitions[i].Width = new GridLength(Math.Max(0, parts[i]), GridUnitType.Star);
                 InUse.Text = m.Ok ? MemoryMapRules.Size(used << 20) : "–";
-                Standby.Text = m.Ok ? MemoryMapRules.Size(m.StandbyMb << 20) : "–";
+                Standby.Text = StandbyPart.Text = m.Ok ? MemoryMapRules.Size(m.StandbyMb << 20) : "–";
                 Free.Text = m.Ok ? MemoryMapRules.Size(m.FreeMb << 20) : "–";
+                RailFree.Text = m.Ok ? Free.Text + " free" : "";
                 Status.Text = m.Ok ? StandbyMemory.Last(string.Format) : "Windows did not report its memory lists.";
-                GamesNow.Text = _c.Games.Running ? "Running now: " + _c.Games.Names : "No game is running.";
+                ShowState();
             }
             finally { _reading = false; }
+        }
+
+        void ShowState()
+        {
+            bool game = _c.Games.Running;
+            var s = _c.Settings;
+            var when = new[] { s.StandbyAfterGame ? "after a game" : null, s.StandbyIdle ? "when the PC is not in use" : null, s.StandbyInGame ? "during a game" : null }.Where(x => x != null).ToList();
+            Hero.Background = RailMark.Background = game ? Playing : Calm;
+            Now.Text = game ? "Running now: " + _c.Games.Names + ". Its files stay in memory."
+                : when.Count == 0 ? "Cleans only when you ask."
+                : "Cleans by itself " + (when.Count == 1 ? when[0] : string.Join(", ", when.Take(when.Count - 1)) + " and " + when.Last()) + ".";
+            RailState.Text = game ? "Game running" : when.Count == 0 ? "Manual" : "Automatic";
+            GamesNow.Text = game ? "Running now: " + _c.Games.Names : "No game is running";
         }
 
         async void CleanNow(object sender, RoutedEventArgs a)
@@ -149,23 +213,39 @@ namespace StandbyApp
 
         static FrameworkElement Row(string name, MapGroup g, long most)
         {
-            var line = new Grid { Margin = new Thickness(0, 4, 0, 4), Background = Brushes.Transparent };
-            line.ColumnDefinitions.Add(new ColumnDefinition());
+            bool opens = g.Files.Count > 0;
+            // The header of a fold-out is only as wide as its content, so the width is fixed.
+            var line = new Grid { Width = 600, HorizontalAlignment = HorizontalAlignment.Left };
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) });
             line.ColumnDefinitions.Add(new ColumnDefinition());
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
             var track = new Grid();
             double share = Math.Min(1, g.Bytes / (double)most);
             track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(share, GridUnitType.Star) });
             track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - share, GridUnitType.Star) });
-            track.Children.Add(new Border { Background = Fill, Height = 10, MinWidth = 2, CornerRadius = new CornerRadius(3) });
+            track.Children.Add(new Border { Background = Fill, Height = 10, MinWidth = 2, CornerRadius = new CornerRadius(3), VerticalAlignment = VerticalAlignment.Center });
             var size = new TextBlock { Text = MemoryMapRules.Size(g.Bytes), TextAlignment = TextAlignment.Right };
             Grid.SetColumn(track, 1);
             Grid.SetColumn(size, 2);
-            line.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 12, 0) });
+            line.Children.Add(new TextBlock { Text = name, ToolTip = name, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 12, 0) });
             line.Children.Add(track);
             line.Children.Add(size);
-            line.ToolTip = g.Files.Count == 0 ? name : name + Environment.NewLine + string.Join(Environment.NewLine, g.Files.Select(f => MemoryMapRules.Size(f.Bytes) + "  " + f.Path));
-            return line;
+            // In line with the names of the rows that open.
+            if (!opens) { line.Margin = new Thickness(18, 5, 0, 5); return line; }
+
+            var files = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+            foreach (var f in g.Files)
+            {
+                var row = new DockPanel { Width = 600, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 1, 0, 1) };
+                var bytes = new TextBlock { Text = MemoryMapRules.Size(f.Bytes), Foreground = Muted, Width = 90, TextAlignment = TextAlignment.Right };
+                DockPanel.SetDock(bytes, Dock.Right);
+                row.Children.Add(bytes);
+                row.Children.Add(new TextBlock { Text = f.Path, ToolTip = f.Path, Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis });
+                files.Children.Add(row);
+            }
+            var fold = new Expander { Header = line, Content = files, Margin = new Thickness(0, 1, 0, 1) };
+            AutomationProperties.SetName(fold, name + ", " + size.Text);
+            return fold;
         }
     }
 }
