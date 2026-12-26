@@ -3,6 +3,8 @@
              xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' ShutdownMode='OnExplicitShutdown'>
     <!-- The same look as RogControl (its App.xaml). -->
     <Application.Resources>
+        <!-- Barlow (SIL Open Font License, Assets/Fonts/OFL.txt) is built into the app; Segoe UI for characters it does not have. -->
+        <FontFamily x:Key='AppFont'>pack://application:,,,/Assets/Fonts/#Barlow, Segoe UI</FontFamily>
         <SolidColorBrush x:Key='DkBg' Color='#1D2024'/>
         <SolidColorBrush x:Key='DkHover' Color='#3A4049'/>
         <SolidColorBrush x:Key='DkBorder' Color='#808895'/>
@@ -158,6 +160,92 @@
                             <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='B' Property='Background' Value='#FFFFFF'/></Trigger>
                             <Trigger Property='IsPressed' Value='True'><Setter TargetName='B' Property='Background' Value='#C8CED6'/></Trigger>
                             <Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.45'/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType='ToolTip'>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='ToolTip'>
+                        <Border Background='{StaticResource DkBg}' BorderBrush='{StaticResource DkBorder}' BorderThickness='1' CornerRadius='6' Padding='10,6'>
+                            <TextBlock Text='{TemplateBinding Content}' FontFamily='{StaticResource AppFont}' FontSize='14' MaxWidth='520' TextWrapping='Wrap'/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- A fold-out part of a card. -->
+        <Style TargetType='Expander'>
+            <Setter Property='Foreground' Value='#F0F1F3'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='Expander'>
+                        <DockPanel>
+                            <ToggleButton DockPanel.Dock='Top' IsChecked='{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}' Cursor='Hand' Focusable='True' IsTabStop='True' FocusVisualStyle='{StaticResource FocusRing}'
+                                          AutomationProperties.Name='{Binding (AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}'>
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType='ToggleButton'>
+                                        <Border x:Name='Bd' Background='Transparent' Padding='0,4,0,4'>
+                                            <StackPanel Orientation='Horizontal'>
+                                                <Path x:Name='Chev' Data='M 0 0 L 5 4 L 0 8' Stroke='#B2B9C3' StrokeThickness='1.6' Width='8' Height='10' Margin='2,0,8,0' VerticalAlignment='Center' RenderTransformOrigin='0.3,0.5'>
+                                                    <Path.RenderTransform><RotateTransform Angle='0'/></Path.RenderTransform>
+                                                </Path>
+                                                <ContentPresenter Content='{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}' VerticalAlignment='Center'/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property='IsChecked' Value='True'>
+                                                <Setter TargetName='Chev' Property='RenderTransform'><Setter.Value><RotateTransform Angle='90'/></Setter.Value></Setter>
+                                            </Trigger>
+                                            <Trigger Property='IsMouseOver' Value='True'>
+                                                <Setter TargetName='Chev' Property='Stroke' Value='#F0F1F3'/>
+                                            </Trigger>
+                                            <Trigger Property='IsKeyboardFocused' Value='True'>
+                                                <Setter TargetName='Chev' Property='Stroke' Value='#F0F1F3'/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name='Body' Margin='18,4,0,0' Visibility='Collapsed'/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property='IsExpanded' Value='True'>
+                                <Setter TargetName='Body' Property='Visibility' Value='Visible'/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The pages in the left rail. Tag holds the icon (a Geometry). -->
+        <Style x:Key='NavItem' TargetType='RadioButton'>
+            <Setter Property='Foreground' Value='#C8CED6'/>
+            <Setter Property='FontSize' Value='16'/>
+            <Setter Property='FontWeight' Value='SemiBold'/>
+            <Setter Property='Cursor' Value='Hand'/>
+            <Setter Property='Margin' Value='0,1'/>
+            <!-- The ring shows only for keyboard focus (Tab, arrow keys), not after a mouse click. -->
+            <Setter Property='FocusVisualStyle' Value='{StaticResource FocusRing}'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='RadioButton'>
+                        <Border x:Name='B' Background='Transparent' CornerRadius='8' Padding='10,0' MinHeight='44'>
+                            <StackPanel Orientation='Horizontal'>
+                                <Path x:Name='I' Data='{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}' Stroke='{TemplateBinding Foreground}' StrokeThickness='1.8' StrokeStartLineCap='Round' StrokeEndLineCap='Round' StrokeLineJoin='Round' Width='20' Height='20' VerticalAlignment='Center'/>
+                                <ContentPresenter Margin='12,0,0,0' VerticalAlignment='Center'>
+                                    <ContentPresenter.Resources><Style TargetType='TextBlock'/></ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='B' Property='Background' Value='#2D3137'/></Trigger>
+                            <Trigger Property='IsChecked' Value='True'>
+                                <Setter TargetName='B' Property='Background' Value='#3A4049'/>
+                                <Setter Property='Foreground' Value='#FFFFFF'/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>

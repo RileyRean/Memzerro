@@ -19,5 +19,8 @@
   <ItemGroup>
     <Compile Include="..\Core\*.cs" LinkBase="Core" />
     <Resource Include="..\Assets\app.ico" Link="app.ico" />
+    <!-- Barlow, the window's font (OFL, Assets/Fonts/OFL.txt) -->
+    <Resource Include="..\Assets\Fonts\*.ttf" LinkBase="Assets\Fonts" />
+    <Resource Include="..\Assets\Fonts\OFL.txt" Link="Assets\Fonts\OFL.txt" />
   </ItemGroup>
 </Project>

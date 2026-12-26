@@ -1,81 +1,224 @@
 <Window x:Class='StandbyApp.MainWindow'
         xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-        Width='760' Height='820' MinWidth='560' MinHeight='420' WindowStartupLocation='CenterScreen'
-        Background='#1D2024' Foreground='#F0F1F3' FontFamily='Segoe UI' FontSize='15' Icon='pack://application:,,,/app.ico'>
+        xmlns:shell='clr-namespace:System.Windows.Shell;assembly=PresentationFramework'
+        Width='1000' Height='760' MinWidth='920' MinHeight='480' WindowStartupLocation='CenterScreen'
+        Background='#24272C' Foreground='#F0F1F3' FontFamily='{StaticResource AppFont}' FontSize='15' TextOptions.TextFormattingMode='Ideal' UseLayoutRounding='True'
+        Icon='pack://application:,,,/app.ico'>
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight='60' ResizeBorderThickness='6' GlassFrameThickness='0' CornerRadius='0' UseAeroCaptionButtons='False'/>
+    </shell:WindowChrome.WindowChrome>
+    <!-- Laid out and coloured like RogControl's window. Colour: greys, plus the big card on Home, green normally and orange while a game runs. -->
     <Window.Resources>
-        <Style x:Key='Card' TargetType='Border'><Setter Property='Background' Value='#2D3137'/><Setter Property='CornerRadius' Value='10'/><Setter Property='Padding' Value='20,16'/><Setter Property='Margin' Value='0,0,0,14'/></Style>
-        <Style x:Key='Title' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='FontSize' Value='19'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='VerticalAlignment' Value='Center'/></Style>
-        <Style x:Key='Note' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='Foreground' Value='#B2B9C3'/><Setter Property='TextWrapping' Value='Wrap'/><Setter Property='Margin' Value='0,6,0,6'/></Style>
+        <Style x:Key='Card' TargetType='Border'><Setter Property='Background' Value='#2D3137'/><Setter Property='CornerRadius' Value='10'/><Setter Property='Padding' Value='20,16,20,18'/><Setter Property='Margin' Value='0,0,0,14'/></Style>
+        <Style x:Key='Title' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='FontSize' Value='17'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='VerticalAlignment' Value='Center'/></Style>
+        <Style x:Key='PageTitle' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='FontSize' Value='26'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='Margin' Value='0,2,0,12'/></Style>
+        <Style x:Key='Section' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='Margin' Value='0,14,0,4'/></Style>
+        <!-- Takes no room while it is empty. -->
+        <Style x:Key='Note' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='Foreground' Value='#B2B9C3'/><Setter Property='TextWrapping' Value='Wrap'/><Setter Property='Margin' Value='0,4,0,6'/>
+            <Style.Triggers><Trigger Property='Text' Value=''><Setter Property='Visibility' Value='Collapsed'/></Trigger></Style.Triggers></Style>
         <Style x:Key='Unit' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='Foreground' Value='#B2B9C3'/><Setter Property='VerticalAlignment' Value='Center'/></Style>
-        <Style x:Key='Number' TargetType='TextBox' BasedOn='{StaticResource {x:Type TextBox}}'><Setter Property='Width' Value='84'/><Setter Property='Padding' Value='9,4'/><Setter Property='Margin' Value='10,3'/><Setter Property='VerticalAlignment' Value='Center'/></Style>
-        <Style x:Key='Lines' TargetType='TextBox' BasedOn='{StaticResource {x:Type TextBox}}'><Setter Property='AcceptsReturn' Value='True'/><Setter Property='MinHeight' Value='60'/><Setter Property='MaxHeight' Value='140'/><Setter Property='Margin' Value='0,2,0,8'/></Style>
-        <Style x:Key='Mark' TargetType='Border'><Setter Property='Width' Value='12'/><Setter Property='Height' Value='12'/><Setter Property='CornerRadius' Value='3'/><Setter Property='Margin' Value='0,0,8,0'/></Style>
+        <Style x:Key='Figure' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='FontSize' Value='30'/><Setter Property='FontWeight' Value='SemiBold'/></Style>
+        <Style x:Key='Number' TargetType='TextBox' BasedOn='{StaticResource {x:Type TextBox}}'><Setter Property='Width' Value='80'/><Setter Property='Margin' Value='10,2,8,2'/><Setter Property='TextAlignment' Value='Right'/><Setter Property='VerticalContentAlignment' Value='Center'/></Style>
+        <Style x:Key='Lines' TargetType='TextBox' BasedOn='{StaticResource {x:Type TextBox}}'><Setter Property='AcceptsReturn' Value='True'/><Setter Property='MinHeight' Value='84'/><Setter Property='MaxHeight' Value='200'/><Setter Property='Margin' Value='0,2,0,4'/></Style>
+        <Style x:Key='Mark' TargetType='Border'><Setter Property='Width' Value='12'/><Setter Property='Height' Value='12'/><Setter Property='CornerRadius' Value='3'/><Setter Property='Margin' Value='0,0,8,0'/><Setter Property='VerticalAlignment' Value='Center'/></Style>
+        <Style x:Key='Experimental' TargetType='Border'><Setter Property='BorderBrush' Value='#F0C064'/><Setter Property='BorderThickness' Value='1'/><Setter Property='CornerRadius' Value='4'/><Setter Property='Padding' Value='7,0,7,1'/><Setter Property='Margin' Value='10,0,0,0'/><Setter Property='VerticalAlignment' Value='Center'/></Style>
+        <Style x:Key='ExperimentalText' TargetType='TextBlock'><Setter Property='Text' Value='Experimental'/><Setter Property='Foreground' Value='#F0C064'/><Setter Property='FontSize' Value='13'/></Style>
+        <Style x:Key='Page' TargetType='ScrollViewer'><Setter Property='VerticalScrollBarVisibility' Value='Auto'/><Setter Property='HorizontalScrollBarVisibility' Value='Disabled'/><Setter Property='Focusable' Value='False'/><Setter Property='Visibility' Value='Collapsed'/></Style>
+        <!-- One column with a maximum width keeps the page at the left edge; longer lines would be hard to read. -->
+        <Style x:Key='PageBody' TargetType='StackPanel'><Setter Property='Margin' Value='28,0,22,14'/><Setter Property='MaxWidth' Value='1240'/></Style>
+        <!-- The button on the coloured card. -->
+        <Style x:Key='HeroButton' TargetType='Button' BasedOn='{StaticResource {x:Type Button}}'>
+            <Setter Property='FontWeight' Value='SemiBold'/><Setter Property='FontSize' Value='16'/><Setter Property='Padding' Value='26,11'/><Setter Property='Margin' Value='0,18,0,0'/><Setter Property='HorizontalAlignment' Value='Left'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='Button'>
+                        <Border x:Name='B' Background='#16181B' CornerRadius='8' Padding='{TemplateBinding Padding}'>
+                            <ContentPresenter x:Name='C' HorizontalAlignment='Center' VerticalAlignment='Center'/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='B' Property='Background' Value='#2D3137'/></Trigger>
+                            <Trigger Property='IsPressed' Value='True'><Setter TargetName='B' Property='Background' Value='#3A4049'/></Trigger>
+                            <Trigger Property='IsEnabled' Value='False'><Setter TargetName='C' Property='Opacity' Value='0.6'/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key='WindowButton' TargetType='Button'>
+            <Setter Property='Width' Value='46'/>
+            <Setter Property='Height' Value='34'/>
+            <Setter Property='Focusable' Value='False'/>
+            <Setter Property='shell:WindowChrome.IsHitTestVisibleInChrome' Value='True'/>
+            <Setter Property='Template'>
+                <Setter.Value>
+                    <ControlTemplate TargetType='Button'>
+                        <Border x:Name='B' Background='Transparent'>
+                            <Path Data='{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}' Stroke='#F0F1F3' StrokeThickness='1' Width='10' Height='10' SnapsToDevicePixels='True'/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='B' Property='Background' Value='#3A4049'/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
-    <ScrollViewer VerticalScrollBarVisibility='Auto'>
-        <StackPanel Margin='20,20,20,6'>
-            <Border Style='{StaticResource Card}'>
-                <StackPanel>
-                    <DockPanel>
-                        <Button x:Name='Clean' Content='Clean now' Style='{StaticResource PrimaryButton}' DockPanel.Dock='Right' Margin='0' Click='CleanNow'/>
-                        <TextBlock Text='Standby memory' Style='{StaticResource Title}'/>
+    <Grid x:Name='Root'>
+        <Grid.ColumnDefinitions><ColumnDefinition Width='196'/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Background='#1D2024'>
+            <DockPanel Margin='12,0,12,14'>
+                <TextBlock x:Name='Wordmark' DockPanel.Dock='Top' Height='64' Padding='0,20,0,0' Margin='10,0,0,0' FontSize='19' FontWeight='Bold'/>
+                <StackPanel DockPanel.Dock='Bottom'>
+                    <Border Height='1' Background='#434953'/>
+                    <DockPanel Margin='10,10,0,0'>
+                        <Border x:Name='RailMark' Style='{StaticResource Mark}' VerticalAlignment='Top' Margin='0,5,10,0'/>
+                        <StackPanel>
+                            <TextBlock x:Name='RailState' FontSize='16' FontWeight='SemiBold' TextWrapping='Wrap'/>
+                            <TextBlock x:Name='RailFree' Foreground='#B2B9C3' FontSize='14' TextWrapping='Wrap'/>
+                        </StackPanel>
                     </DockPanel>
-                    <TextBlock Style='{StaticResource Note}' Text='Files that Windows keeps in memory after use, so they open faster next time. Windows gives this memory away when a program needs it, so a lot of it is normal. Cleaning can help when a game stutters while little memory is free; what was in it loads more slowly once.'/>
-                    <Grid x:Name='Bar' Height='18' Margin='0,8'>
-                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                        <Border Background='#C9CED6' CornerRadius='4,0,0,4'/><Border Grid.Column='1' Background='#7C8694'/><Border Grid.Column='2' Background='#3A4049' CornerRadius='0,4,4,0'/>
-                    </Grid>
-                    <WrapPanel>
-                        <StackPanel Orientation='Horizontal' Margin='0,0,24,4'><Border Style='{StaticResource Mark}' Background='#C9CED6'/><TextBlock Text='In use' Style='{StaticResource Unit}' Margin='0,0,8,0'/><TextBlock x:Name='InUse' FontWeight='SemiBold' Text='–'/></StackPanel>
-                        <StackPanel Orientation='Horizontal' Margin='0,0,24,4'><Border Style='{StaticResource Mark}' Background='#7C8694'/><TextBlock Text='Standby' Style='{StaticResource Unit}' Margin='0,0,8,0'/><TextBlock x:Name='Standby' FontWeight='SemiBold' Text='–'/></StackPanel>
-                        <StackPanel Orientation='Horizontal' Margin='0,0,24,4'><Border Style='{StaticResource Mark}' Background='#3A4049' BorderBrush='#808895' BorderThickness='1'/><TextBlock Text='Free' Style='{StaticResource Unit}' Margin='0,0,8,0'/><TextBlock x:Name='Free' FontWeight='SemiBold' Text='–'/></StackPanel>
-                    </WrapPanel>
-                    <TextBlock x:Name='Status' Style='{StaticResource Note}' AutomationProperties.LiveSetting='Polite'/>
                 </StackPanel>
-            </Border>
+                <StackPanel x:Name='Nav'>
+                    <RadioButton Content='Home' Style='{StaticResource NavItem}' Tag='M3,9 L10,3 L17,9 V17 H3 Z' Checked='Go'/>
+                    <RadioButton Content='Contents' Style='{StaticResource NavItem}' Tag='M3,5 H17 M3,10 H13 M3,15 H8' Checked='Go'/>
+                    <RadioButton Content='Automation' Style='{StaticResource NavItem}' Tag='M3,5 H17 M3,10 H17 M3,15 H17 M7,3 V7 M13,8 V12 M8,13 V17' Checked='Go'/>
+                    <RadioButton Content='Games' Style='{StaticResource NavItem}' Tag='M6,5.5 H14 A4,4 0 0 1 18,9.5 V12.5 A2.3,2.3 0 0 1 14,14 L12.5,12.5 H7.5 L6,14 A2.3,2.3 0 0 1 2,12.5 V9.5 A4,4 0 0 1 6,5.5 M7,7.5 V10.5 M5.5,9 H8.5 M13,9 H13.1' Checked='Go'/>
+                    <RadioButton Content='Settings' Style='{StaticResource NavItem}' Tag='M10,7 A3,3 0 1 0 10,13 A3,3 0 0 0 10,7 M10,2 V4 M10,16 V18 M2,10 H4 M16,10 H18 M4.3,4.3 L5.8,5.8 M14.2,14.2 L15.7,15.7 M4.3,15.7 L5.8,14.2 M14.2,5.8 L15.7,4.3' Checked='Go'/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Column='1'>
+            <Grid.RowDefinitions><RowDefinition Height='64'/><RowDefinition/></Grid.RowDefinitions>
+            <StackPanel Orientation='Horizontal' HorizontalAlignment='Right' VerticalAlignment='Top'>
+                <Button Style='{StaticResource WindowButton}' Margin='0' Tag='M0,5 H10' ToolTip='Minimize' AutomationProperties.Name='Minimize' Click='Minimize'/>
+                <Button x:Name='MaxButton' Style='{StaticResource WindowButton}' Margin='0' AutomationProperties.Name='Maximize' Click='Maximize'/>
+                <Button Style='{StaticResource WindowButton}' Margin='0' Tag='M0,0 L10,10 M10,0 L0,10' ToolTip='Close to the tray' AutomationProperties.Name='Close' Click='CloseWindow'/>
+            </StackPanel>
+            <Grid x:Name='Pages' Grid.Row='1'>
 
-            <Border Style='{StaticResource Card}'>
-                <StackPanel>
-                    <TextBlock Text='Clean by itself' Style='{StaticResource Title}'/>
-                    <TextBlock Style='{StaticResource Note}' Text='Changes are used at once.'/>
-                    <WrapPanel><CheckBox x:Name='AfterGame' Content='After a game closes' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='AfterMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes after a game closes' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes later' Style='{StaticResource Unit}'/></WrapPanel>
-                    <WrapPanel><CheckBox x:Name='Idle' Content='When the PC is not in use' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='IdleMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes without input' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes without input, once per break' Style='{StaticResource Unit}'/></WrapPanel>
-                    <CheckBox x:Name='InGame' Content='During a game, only big files of other programs (experimental)' Margin='0,6' Click='Changed'/>
-                    <WrapPanel Margin='0,8,0,0'><TextBlock Text='Only when standby memory is at least' Style='{StaticResource Unit}'/><TextBox x:Name='Least' Style='{StaticResource Number}' AutomationProperties.Name='Least standby memory in MB' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='MB' Style='{StaticResource Unit}'/></WrapPanel>
-                    <WrapPanel><TextBlock Text='and free memory is below' Style='{StaticResource Unit}'/><TextBox x:Name='Below' Style='{StaticResource Number}' AutomationProperties.Name='Free memory limit in MB' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='MB (does not count after a game)' Style='{StaticResource Unit}'/></WrapPanel>
-                    <TextBlock Style='{StaticResource Note}' Text='While a game runs, its folder, Windows, drivers, saves, mods, shaders and open files stay in memory. This also goes for Clean now. The first two rules wait while the processor works or a full-screen program runs.'/>
-                </StackPanel>
-            </Border>
+                <ScrollViewer Style='{StaticResource Page}'>
+                    <StackPanel Style='{StaticResource PageBody}'>
+                        <Border x:Name='Hero' CornerRadius='12' Padding='28,20,28,26' Margin='0,0,0,14' Background='#3FAE86' TextElement.Foreground='#111315'>
+                            <StackPanel>
+                                <StackPanel.Resources><Style TargetType='TextBlock'><Setter Property='Foreground' Value='#111315'/><Setter Property='TextWrapping' Value='Wrap'/></Style></StackPanel.Resources>
+                                <TextBlock Text='Standby memory' FontSize='16' FontWeight='SemiBold'/>
+                                <TextBlock x:Name='Standby' Text='–' FontSize='62' FontWeight='Bold' LineHeight='68' LineStackingStrategy='BlockLineHeight' Margin='-2,0,0,2'/>
+                                <TextBlock x:Name='Now' FontSize='18' FontWeight='SemiBold'/>
+                                <TextBlock x:Name='Status' FontSize='18' FontWeight='Medium' AutomationProperties.LiveSetting='Polite'/>
+                                <Button x:Name='Clean' Content='Clean now' Style='{StaticResource HeroButton}' Click='CleanNow'/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name='UseCard' Style='{StaticResource Card}'>
+                            <StackPanel>
+                                <TextBlock Text='Memory in this PC' Style='{StaticResource Title}'/>
+                                <Grid x:Name='Bar' Height='18' Margin='0,12,0,16'>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <Border Background='#C9CED6' CornerRadius='4,0,0,4'/><Border Grid.Column='1' Background='#7C8694'/><Border Grid.Column='2' Background='#3A4049' CornerRadius='0,4,4,0'/>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <StackPanel Orientation='Horizontal'><Border Style='{StaticResource Mark}' Background='#C9CED6'/><TextBlock Text='In use' FontWeight='SemiBold'/></StackPanel>
+                                        <TextBlock x:Name='InUse' Text='–' Style='{StaticResource Figure}'/>
+                                        <TextBlock Text='Held by programs' Style='{StaticResource Unit}' FontSize='14' TextWrapping='Wrap'/>
+                                    </StackPanel>
+                                    <Border Grid.Column='1' BorderBrush='#434953' BorderThickness='1,0,0,0' Padding='18,0,8,0'>
+                                        <StackPanel>
+                                            <StackPanel Orientation='Horizontal'><Border Style='{StaticResource Mark}' Background='#7C8694'/><TextBlock Text='Standby' FontWeight='SemiBold'/></StackPanel>
+                                            <TextBlock x:Name='StandbyPart' Text='–' Style='{StaticResource Figure}'/>
+                                            <TextBlock Text='Files kept to open faster' Style='{StaticResource Unit}' FontSize='14' TextWrapping='Wrap'/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column='2' BorderBrush='#434953' BorderThickness='1,0,0,0' Padding='18,0,8,0'>
+                                        <StackPanel>
+                                            <StackPanel Orientation='Horizontal'><Border Style='{StaticResource Mark}' Background='#3A4049' BorderBrush='#808895' BorderThickness='1'/><TextBlock Text='Free' FontWeight='SemiBold'/></StackPanel>
+                                            <TextBlock x:Name='Free' Text='–' Style='{StaticResource Figure}'/>
+                                            <TextBlock Text='Holds nothing' Style='{StaticResource Unit}' FontSize='14' TextWrapping='Wrap'/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style='{StaticResource Card}'>
+                            <StackPanel>
+                                <TextBlock Text='When cleaning helps' Style='{StaticResource Title}'/>
+                                <TextBlock Style='{StaticResource Note}' Margin='0,4,0,0' Text='Standby memory is files that Windows keeps after use, so they open faster next time. Windows gives this memory away when a program needs it, so a lot of it is normal. Cleaning can help when a game stutters while little memory is free; what was in it loads more slowly once.'/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
 
-            <Border Style='{StaticResource Card}'>
-                <StackPanel>
-                    <TextBlock Text='Games' Style='{StaticResource Title}'/>
-                    <TextBlock x:Name='GamesNow' Style='{StaticResource Note}'/>
-                    <TextBlock Style='{StaticResource Note}' Text='Steam, Epic, GOG and Xbox games are found by themselves. Other folders with one game per subfolder, one per line:'/>
-                    <TextBox x:Name='Folders' Style='{StaticResource Lines}' AutomationProperties.Name='Game folders' LostKeyboardFocus='Changed'/>
-                    <TextBlock Style='{StaticResource Note}' Text='Other games by the name of their program, one per line:'/>
-                    <TextBox x:Name='Names' Style='{StaticResource Lines}' AutomationProperties.Name='Game programs' LostKeyboardFocus='Changed'/>
-                </StackPanel>
-            </Border>
+                <ScrollViewer Style='{StaticResource Page}'>
+                    <StackPanel Style='{StaticResource PageBody}'>
+                        <TextBlock Text='Contents' Style='{StaticResource PageTitle}'/>
+                        <Border Style='{StaticResource Card}'>
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button x:Name='LookButton' Content='Look now' Style='{StaticResource PrimaryButton}' DockPanel.Dock='Right' Margin='8,0,0,0' Click='Look'/>
+                                    <StackPanel Orientation='Horizontal'><TextBlock Text='What is in standby memory' Style='{StaticResource Title}'/><Border Style='{StaticResource Experimental}' ToolTip='Not confirmed on real PCs yet.'><TextBlock Style='{StaticResource ExperimentalText}'/></Border></StackPanel>
+                                </DockPanel>
+                                <TextBlock Style='{StaticResource Note}' Text='Shows which games, programs and folders the memory is kept for, the biggest first. Open a line to see its files. Looking only reads and takes a few seconds.'/>
+                                <TextBlock x:Name='MapStatus' Style='{StaticResource Note}' AutomationProperties.LiveSetting='Polite'/>
+                                <StackPanel x:Name='Rows'/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
 
-            <Border Style='{StaticResource Card}'>
-                <StackPanel>
-                    <DockPanel>
-                        <Button x:Name='LookButton' Content='Look now' DockPanel.Dock='Right' Margin='0' Click='Look'/>
-                        <TextBlock Text='What is in standby memory' Style='{StaticResource Title}'/>
-                    </DockPanel>
-                    <TextBlock Style='{StaticResource Note}' Text='The games, programs and folders the memory is kept for, the biggest first. Point at a line to see its files. Looking only reads and takes a few seconds.'/>
-                    <TextBlock x:Name='MapStatus' Style='{StaticResource Note}'/>
-                    <StackPanel x:Name='Rows'/>
-                </StackPanel>
-            </Border>
+                <ScrollViewer Style='{StaticResource Page}'>
+                    <StackPanel Style='{StaticResource PageBody}'>
+                        <TextBlock Text='Automation' Style='{StaticResource PageTitle}'/>
+                        <Border Style='{StaticResource Card}'>
+                            <StackPanel>
+                                <TextBlock Text='Clean by itself' Style='{StaticResource Title}'/>
+                                <TextBlock Style='{StaticResource Note}' Text='Changes on this card are used at once.'/>
+                                <WrapPanel Margin='0,3'><CheckBox x:Name='AfterGame' Content='After a game closes' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='AfterMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes after a game closes' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes later' Style='{StaticResource Unit}'/></WrapPanel>
+                                <WrapPanel Margin='0,3'><CheckBox x:Name='Idle' Content='When the PC is not in use' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='IdleMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes without input' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes without input, once per break' Style='{StaticResource Unit}'/></WrapPanel>
+                                <WrapPanel Margin='0,6'><CheckBox x:Name='InGame' Content='During a game, only big files of other programs' Margin='0' Click='Changed'/><Border Style='{StaticResource Experimental}' ToolTip='Not confirmed on real PCs yet.'><TextBlock Style='{StaticResource ExperimentalText}'/></Border></WrapPanel>
+                                <TextBlock Text='Only when' Style='{StaticResource Section}'/>
+                                <WrapPanel Margin='0,3'><TextBlock Text='Standby memory is at least' VerticalAlignment='Center'/><TextBox x:Name='Least' Style='{StaticResource Number}' AutomationProperties.Name='Least standby memory in MB' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='MB' Style='{StaticResource Unit}'/></WrapPanel>
+                                <WrapPanel Margin='0,3'><TextBlock Text='Free memory is below' VerticalAlignment='Center'/><TextBox x:Name='Below' Style='{StaticResource Number}' AutomationProperties.Name='Free memory limit in MB' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='MB (does not count after a game)' Style='{StaticResource Unit}'/></WrapPanel>
+                                <Expander Margin='0,10,0,0' AutomationProperties.Name='How games are protected'>
+                                    <Expander.Header><TextBlock Text='How games are protected' FontWeight='SemiBold' Foreground='#B2B9C3'/></Expander.Header>
+                                    <TextBlock Style='{StaticResource Note}' Text='While a game runs, its folder, Windows, drivers, saves, mods, shaders and open files stay in memory. This also goes for Clean now. The first two rules wait while the processor works or a full-screen program runs.'/>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
 
-            <Border Style='{StaticResource Card}'>
-                <StackPanel>
-                    <CheckBox x:Name='WithWindows' Content='Start with Windows, in the tray' Click='StartChanged'/>
-                    <TextBlock x:Name='AppNote' Style='{StaticResource Note}'/>
-                </StackPanel>
-            </Border>
-        </StackPanel>
-    </ScrollViewer>
+                <ScrollViewer Style='{StaticResource Page}'>
+                    <StackPanel Style='{StaticResource PageBody}'>
+                        <TextBlock Text='Games' Style='{StaticResource PageTitle}'/>
+                        <Border Style='{StaticResource Card}'>
+                            <StackPanel>
+                                <TextBlock x:Name='GamesNow' Style='{StaticResource Title}' TextWrapping='Wrap'/>
+                                <TextBlock Style='{StaticResource Note}' Text='Steam, Epic, GOG and Xbox games are found by themselves. Add the others here; changes are used at once.'/>
+                                <TextBlock Text='Game folders' Style='{StaticResource Section}'/>
+                                <TextBlock Style='{StaticResource Note}' Margin='0,0,0,6' Text='Folders with one game per subfolder, one per line.'/>
+                                <TextBox x:Name='Folders' Style='{StaticResource Lines}' AutomationProperties.Name='Game folders' LostKeyboardFocus='Changed'/>
+                                <TextBlock Text='Game programs' Style='{StaticResource Section}'/>
+                                <TextBlock Style='{StaticResource Note}' Margin='0,0,0,6' Text='Names of their programs, one per line.'/>
+                                <TextBox x:Name='Names' Style='{StaticResource Lines}' AutomationProperties.Name='Game programs' LostKeyboardFocus='Changed'/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer Style='{StaticResource Page}'>
+                    <StackPanel Style='{StaticResource PageBody}'>
+                        <TextBlock Text='Settings' Style='{StaticResource PageTitle}'/>
+                        <Border Style='{StaticResource Card}'>
+                            <StackPanel>
+                                <TextBlock Text='Start and background' Style='{StaticResource Title}' Margin='0,0,0,6'/>
+                                <CheckBox x:Name='WithWindows' Content='Start with Windows, in the tray' Click='StartChanged'/>
+                                <TextBlock x:Name='AppNote' Style='{StaticResource Note}'/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
 </Window>
