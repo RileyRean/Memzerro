@@ -31,4 +31,6 @@ dotnet publish App -c Release -r win-x64 --self-contained true -o publish
 ```
 The name is in `Directory.Build.props`, and in this file.
 
+Made by [RileyRean](https://github.com/RileyRean) with Claude.
+
 GPL-3.0-or-later, see [LICENSE](LICENSE). Sources of the methods: [CREDITS.md](CREDITS.md).
