@@ -89,7 +89,7 @@ namespace StandbyApp
         void Fields()
         {
             var s = _c.Settings;
-            AfterGame.IsChecked = s.StandbyAfterGame; Idle.IsChecked = s.StandbyIdle; InGame.IsChecked = s.StandbyInGame;
+            AfterGame.IsChecked = s.StandbyClosedGame; Idle.IsChecked = s.StandbyIdle; InGame.IsChecked = s.StandbyInGame;
             AfterMinutes.Text = Num(s.StandbyAfterGameMinutes); IdleMinutes.Text = Num(s.StandbyIdleMinutes);
             Least.Text = Num(s.StandbyLeastMb); Below.Text = Num(s.StandbyFreeBelowMb);
             Folders.Text = string.Join(Environment.NewLine, s.GameFolders);
@@ -114,7 +114,7 @@ namespace StandbyApp
             // A new object: the timer may be reading the old one.
             var s = new AppSettings
             {
-                StandbyAfterGame = AfterGame.IsChecked == true, StandbyIdle = Idle.IsChecked == true, StandbyInGame = InGame.IsChecked == true,
+                StandbyClosedGame = AfterGame.IsChecked == true, StandbyIdle = Idle.IsChecked == true, StandbyInGame = InGame.IsChecked == true,
                 StandbyAfterGameMinutes = Parse(AfterMinutes, old.StandbyAfterGameMinutes), StandbyIdleMinutes = Parse(IdleMinutes, old.StandbyIdleMinutes),
                 StandbyLeastMb = Parse(Least, old.StandbyLeastMb), StandbyFreeBelowMb = Parse(Below, old.StandbyFreeBelowMb),
                 GameFolders = Folders.Text.Split('\n').ToList(), GameNames = Names.Text.Split('\n').ToList()
@@ -161,7 +161,7 @@ namespace StandbyApp
         {
             bool game = _c.Games.Running;
             var s = _c.Settings;
-            var when = new[] { s.StandbyAfterGame ? "after a game" : null, s.StandbyIdle ? "when the PC is not in use" : null, s.StandbyInGame ? "during a game" : null }.Where(x => x != null).ToList();
+            var when = new[] { s.StandbyClosedGame ? "after a game" : null, s.StandbyIdle ? "when the PC is not in use" : null, s.StandbyInGame ? "during a game" : null }.Where(x => x != null).ToList();
             Hero.Background = RailMark.Background = game ? Playing : Calm;
             Now.Text = game ? "Running now: " + _c.Games.Names + ". Its files stay in memory."
                 : when.Count == 0 ? "Cleans only when you ask."

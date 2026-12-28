@@ -12,22 +12,23 @@ Shows and cleans Windows' standby memory: files that Windows keeps in memory aft
 
 ## What it does
 - **Clean now**, in the window and in the tray menu.
-- **By itself**, everything off at first: a few minutes after a game closes, when the PC is not in use, or during a game.
-- **During a game** only big files that clearly belong to something else go: other games, closed programs, downloads, videos. The game's folder, Windows, drivers, saves, mods and shaders stay. The game's process is only asked for its path.
+- **After a game closes** (on at first): two minutes later, that game's files leave the memory. Everything goes only if Windows does not say which files are the game's, or keeps them.
+- **When the PC is not in use** or **during a game** (both off at first), when little memory is free.
+- **During a game** only big files that clearly belong to something else go: other games, closed programs, downloads, videos. The game's folder, anti-cheat programs, Windows, drivers, saves, mods and shaders stay. The game's process is only asked for its path.
 - **What is in standby memory**: the games, programs and folders the memory is kept for. It reads data that Microsoft does not document, so a Windows update can break it.
 
 It needs 64-bit Windows 10 or 11 and administrator rights. Settings and the log are in `%ProgramData%\Memzerro`.
 
-The rules without a game wait while the processor is at 25% or more, or a full-screen program runs. Unlike RogControl, this app does not look at the GPU load.
+Cleaning while the PC is not in use waits while the processor is at 25% or more, or a full-screen program runs. Unlike RogControl, this app does not look at the GPU load.
 
 ![The Contents page: the games, programs and folders the memory is kept for](docs/screenshots/contents.png)
 
 ## Shared with RogControl
-[RogControl](https://github.com/RileyRean/RogControl) has the same cleaner. `Core/` and `Tests/*.cs` are the shared part: RogControl compiles these files too. A change there reaches both apps, so it must not use anything from `App/`.
+[RogControl](https://github.com/RileyRean/RogControl) has the same cleaner. The only copy is there, in `StandbyCore/`; this app compiles it from the git submodule `External/RogControl`, which stays on one RogControl version until it is moved. To change the cleaner, change it in RogControl, then run `git submodule update --remote` here and commit.
 
 | Folder | What it is |
 |---|---|
-| `Core/` | Reads, decides and cleans. No window, no settings file, no packages. |
+| `External/RogControl/StandbyCore/` | Reads, decides and cleans, with its tests. |
 | `App/` | This app: window, tray, settings, game detection, start with Windows. |
 | `Assets/` | The logo (`logo.svg` is the source of the other two) and the window's font. |
 | `Autostart/` | The small program the logon task starts. |
@@ -35,6 +36,7 @@ The rules without a game wait while the processor is at 25% or more, or a full-s
 
 ## Build
 ```
+git submodule update --init
 dotnet test Tests -c Release
 dotnet publish App -c Release -r win-x64 --self-contained true -o publish
 ```

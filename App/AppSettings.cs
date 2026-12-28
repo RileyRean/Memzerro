@@ -9,7 +9,8 @@ namespace StandbyApp
 {
     public class AppSettings : IStandbySettings
     {
-        public bool StandbyAfterGame { get; set; }
+        // On at first, as in RogControl: it only removes files of the game that was closed.
+        public bool StandbyClosedGame { get; set; } = true;
         public int StandbyAfterGameMinutes { get; set; } = 2;
         public bool StandbyIdle { get; set; }
         public int StandbyIdleMinutes { get; set; } = 10;
