@@ -23,14 +23,14 @@ namespace StandbyApp
         static extern bool CloseHandle(IntPtr h);
         const uint QueryLimited = 0x1000;
 
-        // Not games, although they are in a game library.
-        static readonly string[] NotGames = { "steamwebhelper", "wallpaper32", "wallpaper64", "UnityCrashHandler64", "UnityCrashHandler32", "CrashReportClient" };
+        // Not games, although they are in a game library, and not demanding.
+        static readonly string[] NotGames = { "steamwebhelper", "wallpaper32", "wallpaper64", "webwallpaper32", "wallpaperservice32", "ui32", "UnityCrashHandler64", "UnityCrashHandler32", "CrashReportClient" };
 
         // Replaced as a whole, so other threads always see one complete scan.
         class State { public List<string> Paths = new List<string>(), Names = new List<string>(); public bool Missing; }
         volatile State _now = new State();
         volatile List<string> _roots = new List<string>(), _folders = new List<string>();
-        volatile HashSet<string> _names = new HashSet<string>();
+        volatile HashSet<string> _names = new HashSet<string>(), _ignored = new HashSet<string>();
         // Path by process id, with the name, because Windows uses ids again. Only Scan touches it.
         readonly Dictionary<int, KeyValuePair<string, string>> _seen = new Dictionary<int, KeyValuePair<string, string>>();
 
@@ -39,6 +39,13 @@ namespace StandbyApp
         public bool PathMissing { get { return _now.Missing; } }
         public IEnumerable<string> Folders { get { return _folders; } }
         public string Names { get { return string.Join(", ", _now.Names); } }
+
+        // Asked from the background. A program the user named as a game can still be demanding, also when it is called like an installer.
+        public bool Ignored(string exe)
+        {
+            string name = BusyRules.NameOf(exe);
+            return _ignored.Contains(name) || (!_names.Contains(name) && (NotGames.Contains(name, StringComparer.OrdinalIgnoreCase) || NotDemanding.Installer(name)));
+        }
 
         // Reads the Steam libraries again too, so call it now and then.
         public void Configure(AppSettings s)
@@ -51,6 +58,7 @@ namespace StandbyApp
             roots.AddRange(SteamLibraries());
             _roots = roots.Select(r => r.TrimEnd('\\') + "\\").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             _names = new HashSet<string>(s.GameNames, StringComparer.OrdinalIgnoreCase);
+            _ignored = new HashSet<string>(s.IgnoredNames, StringComparer.OrdinalIgnoreCase);
             _folders = folders;
         }
 
@@ -86,6 +94,7 @@ namespace StandbyApp
         {
             var roots = _roots;
             var names = _names;
+            var ignored = _ignored;
             var s = new State();
             var alive = new HashSet<int>();
             foreach (var p in Process.GetProcesses())
@@ -95,10 +104,16 @@ namespace StandbyApp
                     string name;
                     try { name = p.ProcessName; } catch { continue; }
                     alive.Add(id);
+                    if (ignored.Contains(name)) continue;
                     bool named = names.Contains(name);
                     if (!named && NotGames.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
                     KeyValuePair<string, string> known;
-                    if (!_seen.TryGetValue(id, out known) || known.Key != name) _seen[id] = known = new KeyValuePair<string, string>(name, PathOf(id));
+                    if (!_seen.TryGetValue(id, out known) || known.Key != name)
+                    {
+                        known = new KeyValuePair<string, string>(name, PathOf(id));
+                        // A path Windows did not give is asked for again at the next scan.
+                        if (known.Value.Length > 0) _seen[id] = known; else _seen.Remove(id);
+                    }
                     string path = known.Value;
                     if (!named && !roots.Any(r => path.StartsWith(r, StringComparison.OrdinalIgnoreCase))) continue;
                     if (!s.Names.Contains(name)) s.Names.Add(name);
