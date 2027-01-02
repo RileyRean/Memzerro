@@ -55,7 +55,7 @@ namespace StandbyApp
         public void CleanNow(string why)
         {
             lock (_gate) Look();
-            StandbyMemory.CleanNow(Games, why, false);
+            StandbyMemory.CleanNow(Games, why, false, Settings);
         }
     }
 }

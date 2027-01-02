@@ -8,7 +8,7 @@
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight='60' ResizeBorderThickness='6' GlassFrameThickness='0' CornerRadius='0' UseAeroCaptionButtons='False'/>
     </shell:WindowChrome.WindowChrome>
-    <!-- Laid out and coloured like RogControl's window. Colour: greys, plus the big card on Home, green normally and orange while a game runs. -->
+    <!-- Laid out and coloured like RogControl's window. Colour: greys, plus the big card on Home, green normally and orange while a game or a demanding program works. -->
     <Window.Resources>
         <Style x:Key='Card' TargetType='Border'><Setter Property='Background' Value='#2D3137'/><Setter Property='CornerRadius' Value='10'/><Setter Property='Padding' Value='20,16,20,18'/><Setter Property='Margin' Value='0,0,0,14'/></Style>
         <Style x:Key='Title' TargetType='TextBlock' BasedOn='{StaticResource {x:Type TextBlock}}'><Setter Property='FontSize' Value='17'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='VerticalAlignment' Value='Center'/></Style>
@@ -138,12 +138,13 @@
                                         </StackPanel>
                                     </Border>
                                 </Grid>
+                                <TextBlock x:Name='Verdict' Style='{StaticResource Note}' Margin='0,12,0,0'/>
                             </StackPanel>
                         </Border>
                         <Border Style='{StaticResource Card}'>
                             <StackPanel>
                                 <TextBlock Text='When cleaning helps' Style='{StaticResource Title}'/>
-                                <TextBlock Style='{StaticResource Note}' Margin='0,4,0,0' Text='Standby memory is files that Windows keeps after use, so they open faster next time. Windows gives this memory away when a program needs it, so a lot of it is normal. Cleaning can help when a game stutters while little memory is free; what was in it loads more slowly once.'/>
+                                <TextBlock Style='{StaticResource Note}' Margin='0,4,0,0' Text='Standby memory is files that Windows keeps after use, so they open faster next time. Windows gives this memory away when a program needs it, so a lot of it is normal. Cleaning can help when a game stutters while little memory is free; what was in it loads more slowly once. Clean now leaves Windows&apos; own files, small files and program code alone.'/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -173,15 +174,27 @@
                             <StackPanel>
                                 <TextBlock Text='Clean by itself' Style='{StaticResource Title}'/>
                                 <TextBlock Style='{StaticResource Note}' Text='Changes on this card are used at once.'/>
-                                <WrapPanel Margin='0,3'><CheckBox x:Name='AfterGame' Content='After a game closes' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='AfterMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes after a game closes' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes later, only the files of that game' Style='{StaticResource Unit}'/></WrapPanel>
+                                <WrapPanel Margin='0,3'><CheckBox x:Name='AfterGame' Content='After a game or demanding program closes' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='AfterMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes after a game or demanding program closes' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes later, only its own files' Style='{StaticResource Unit}'/></WrapPanel>
+                                <TextBlock Style='{StaticResource Note}' Margin='50,-2,0,8' Text='Programs that work the graphics card or the processor hard for a minute are noticed by themselves: games, renders, benchmarks.'/>
+                                <TextBlock x:Name='Demanding' Style='{StaticResource Note}' Margin='50,-2,0,8'/>
                                 <WrapPanel Margin='0,3'><CheckBox x:Name='Idle' Content='When the PC is not in use' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='IdleMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes without input' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes without input, once per break' Style='{StaticResource Unit}'/></WrapPanel>
+                                <TextBlock Style='{StaticResource Note}' Margin='50,-2,0,8' Text='Removes what games and programs left. Windows&apos; own files stay.'/>
                                 <WrapPanel Margin='0,6'><CheckBox x:Name='InGame' Content='During a game, only big files of other programs' Margin='0' Click='Changed'/><Border Style='{StaticResource Experimental}' ToolTip='Not confirmed on real PCs yet.'><TextBlock Style='{StaticResource ExperimentalText}'/></Border></WrapPanel>
-                                <TextBlock Text='The other two, only when' Style='{StaticResource Section}'/>
+                                <TextBlock Style='{StaticResource Note}' Margin='50,-2,0,8' Text='A program that works the graphics card hard for a minute counts as a game here.'/>
+                                <WrapPanel Margin='0,3'><CheckBox x:Name='WindowsToo' Content='Windows&apos; own files too' VerticalAlignment='Center' Click='Changed'/><TextBox x:Name='WindowsMinutes' Style='{StaticResource Number}' AutomationProperties.Name='Minutes without input before Windows&apos; own files are cleaned' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='minutes without input, never during a game' Style='{StaticResource Unit}'/></WrapPanel>
+                                <TextBlock Style='{StaticResource Note}' Margin='50,-2,0,8' Text='Removes all standby memory, once per break, when every program that was demanding is closed. While this is off, Windows&apos; own files are never cleaned. Clean now always leaves them alone.'/>
+                                <TextBlock Text='The other three, only when' Style='{StaticResource Section}'/>
                                 <WrapPanel Margin='0,3'><TextBlock Text='Standby memory is at least' VerticalAlignment='Center'/><TextBox x:Name='Least' Style='{StaticResource Number}' AutomationProperties.Name='Least standby memory in MB' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='MB' Style='{StaticResource Unit}'/></WrapPanel>
                                 <WrapPanel Margin='0,3'><TextBlock Text='Free memory is below' VerticalAlignment='Center'/><TextBox x:Name='Below' Style='{StaticResource Number}' AutomationProperties.Name='Free memory limit in MB' LostKeyboardFocus='Changed' KeyDown='Enter'/><TextBlock Text='MB' Style='{StaticResource Unit}'/></WrapPanel>
-                                <Expander Margin='0,10,0,0' AutomationProperties.Name='How games are protected'>
-                                    <Expander.Header><TextBlock Text='How games are protected' FontWeight='SemiBold' Foreground='#B2B9C3'/></Expander.Header>
-                                    <TextBlock Style='{StaticResource Note}' Text='While a game runs, its folder, anti-cheat programs, Windows, drivers, saves, mods, shaders and open files stay in memory. This also goes for Clean now. After a game, everything is cleaned only if Windows does not say which files are the game&apos;s or keeps them. When the PC is not in use, cleaning waits while the processor works or a full-screen program runs.'/>
+                                <Expander Margin='0,10,0,0' AutomationProperties.Name='How it works'>
+                                    <Expander.Header><TextBlock Text='How it works' FontWeight='SemiBold' Foreground='#B2B9C3'/></Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Style='{StaticResource Note}' Text='While a game runs or a demanding program works, only big files of other things go. Its folder, anti-cheat programs, Windows, drivers, saves, mods, shaders and open files stay in memory. This also goes for Clean now.'/>
+                                        <TextBlock Style='{StaticResource Note}' Text='A program is demanding when it used at least 40% of a graphics card or 25% of the whole processor for a minute. After it closes, only files in its own folder go, not your projects elsewhere. This waits while a game runs, and up to 30 minutes longer while another demanding program works. As long as a demanding program runs, its files stay.'/>
+                                        <TextBlock Style='{StaticResource Note}' Text='After a game whose folder is not known, the files of all games and programs go, but not Windows&apos; own. If Windows does not let go of files, they stay, and Home says so.'/>
+                                        <TextBlock Style='{StaticResource Note}' Text='When the PC is not in use, cleaning waits while the processor works, or a full-screen or demanding program runs.'/>
+                                        <TextBlock Style='{StaticResource Note}' Text='Windows&apos; own files are the Windows folder, the page file, and what Windows and Microsoft&apos;s Store apps keep in other folders.'/>
+                                    </StackPanel>
                                 </Expander>
                             </StackPanel>
                         </Border>
@@ -194,13 +207,16 @@
                         <Border Style='{StaticResource Card}'>
                             <StackPanel>
                                 <TextBlock x:Name='GamesNow' Style='{StaticResource Title}' TextWrapping='Wrap'/>
-                                <TextBlock Style='{StaticResource Note}' Text='Steam, Epic, GOG and Xbox games are found by themselves. Add the others here; changes are used at once.'/>
+                                <TextBlock Style='{StaticResource Note}' Text='Steam, Epic, GOG and Xbox games are found by themselves, and any other game once it has worked the PC hard for a minute. Add a game here to have it noticed at once.'/>
                                 <TextBlock Text='Game folders' Style='{StaticResource Section}'/>
                                 <TextBlock Style='{StaticResource Note}' Margin='0,0,0,6' Text='Folders with one game per subfolder, one per line.'/>
                                 <TextBox x:Name='Folders' Style='{StaticResource Lines}' AutomationProperties.Name='Game folders' LostKeyboardFocus='Changed'/>
                                 <TextBlock Text='Game programs' Style='{StaticResource Section}'/>
                                 <TextBlock Style='{StaticResource Note}' Margin='0,0,0,6' Text='Names of their programs, one per line.'/>
                                 <TextBox x:Name='Names' Style='{StaticResource Lines}' AutomationProperties.Name='Game programs' LostKeyboardFocus='Changed'/>
+                                <TextBlock Text='Ignored programs' Style='{StaticResource Section}'/>
+                                <TextBlock Style='{StaticResource Note}' Margin='0,0,0,6' Text='Names of programs that are never a game or demanding, one per line. Installers are ignored by themselves.'/>
+                                <TextBox x:Name='IgnoredNames' Style='{StaticResource Lines}' AutomationProperties.Name='Ignored programs' LostKeyboardFocus='Changed'/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

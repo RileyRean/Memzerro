@@ -89,11 +89,12 @@ namespace StandbyApp
         void Fields()
         {
             var s = _c.Settings;
-            AfterGame.IsChecked = s.StandbyClosedGame; Idle.IsChecked = s.StandbyIdle; InGame.IsChecked = s.StandbyInGame;
-            AfterMinutes.Text = Num(s.StandbyAfterGameMinutes); IdleMinutes.Text = Num(s.StandbyIdleMinutes);
+            AfterGame.IsChecked = s.StandbyClosedGame; Idle.IsChecked = s.StandbyIdle; InGame.IsChecked = s.StandbyInGame; WindowsToo.IsChecked = s.StandbyWindowsToo;
+            AfterMinutes.Text = Num(s.StandbyAfterGameMinutes); IdleMinutes.Text = Num(s.StandbyIdleMinutes); WindowsMinutes.Text = Num(s.StandbyWindowsMinutes);
             Least.Text = Num(s.StandbyLeastMb); Below.Text = Num(s.StandbyFreeBelowMb);
             Folders.Text = string.Join(Environment.NewLine, s.GameFolders);
             Names.Text = string.Join(Environment.NewLine, s.GameNames);
+            IgnoredNames.Text = string.Join(Environment.NewLine, s.IgnoredNames);
         }
 
         static string Num(int v) { return v.ToString(CultureInfo.InvariantCulture); }
@@ -117,7 +118,8 @@ namespace StandbyApp
                 StandbyClosedGame = AfterGame.IsChecked == true, StandbyIdle = Idle.IsChecked == true, StandbyInGame = InGame.IsChecked == true,
                 StandbyAfterGameMinutes = Parse(AfterMinutes, old.StandbyAfterGameMinutes), StandbyIdleMinutes = Parse(IdleMinutes, old.StandbyIdleMinutes),
                 StandbyLeastMb = Parse(Least, old.StandbyLeastMb), StandbyFreeBelowMb = Parse(Below, old.StandbyFreeBelowMb),
-                GameFolders = Folders.Text.Split('\n').ToList(), GameNames = Names.Text.Split('\n').ToList()
+                StandbyWindowsToo = WindowsToo.IsChecked == true, StandbyWindowsMinutes = Parse(WindowsMinutes, old.StandbyWindowsMinutes),
+                GameFolders = Folders.Text.Split('\n').ToList(), GameNames = Names.Text.Split('\n').ToList(), IgnoredNames = IgnoredNames.Text.Split('\n').ToList()
             };
             s.Normalize();
             _c.Changed(s);
@@ -150,6 +152,10 @@ namespace StandbyApp
                 InUse.Text = m.Ok ? MemoryMapRules.Size(used << 20) : "–";
                 Standby.Text = StandbyPart.Text = m.Ok ? MemoryMapRules.Size(m.StandbyMb << 20) : "–";
                 Free.Text = m.Ok ? MemoryMapRules.Size(m.FreeMb << 20) : "–";
+                var limits = _c.Settings;
+                Verdict.Text = !m.Ok ? "" : m.StandbyMb < limits.StandbyLeastMb ? "There is almost nothing to clean."
+                    : m.FreeMb >= limits.StandbyFreeBelowMb ? "Enough memory is free. You do not need to clean now."
+                    : "Free memory is low. That is normal; clean if a game stutters.";
                 RailFree.Text = m.Ok ? Free.Text + " free" : "";
                 Status.Text = m.Ok ? StandbyMemory.Last(string.Format) : "Windows did not report its memory lists.";
                 ShowState();
@@ -161,13 +167,18 @@ namespace StandbyApp
         {
             bool game = _c.Games.Running;
             var s = _c.Settings;
-            var when = new[] { s.StandbyClosedGame ? "after a game" : null, s.StandbyIdle ? "when the PC is not in use" : null, s.StandbyInGame ? "during a game" : null }.Where(x => x != null).ToList();
-            Hero.Background = RailMark.Background = game ? Playing : Calm;
+            var when = new[] { s.StandbyClosedGame ? "after a game or demanding program" : null, s.StandbyIdle || s.StandbyWindowsToo ? "when the PC is not in use" : null, s.StandbyInGame ? "during a game" : null }.Where(x => x != null).ToList();
+            var demanding = BusyPrograms.HotNames();
+            bool working = !game && demanding.Count > 0;
+            string names = string.Join(", ", demanding), waiting = string.Join(", ", BusyPrograms.ClosedNames(s.StandbyAfterGameMinutes));
+            Hero.Background = RailMark.Background = game || working ? Playing : Calm;
             Now.Text = game ? "Running now: " + _c.Games.Names + ". Its files stay in memory."
+                : working ? "Demanding now: " + names + ". Its files stay in memory."
                 : when.Count == 0 ? "Cleans only when you ask."
                 : "Cleans by itself " + (when.Count == 1 ? when[0] : string.Join(", ", when.Take(when.Count - 1)) + " and " + when.Last()) + ".";
-            RailState.Text = game ? "Game running" : when.Count == 0 ? "Manual" : "Automatic";
+            RailState.Text = game ? "Game running" : working ? "Program working" : when.Count == 0 ? "Manual" : "Automatic";
             GamesNow.Text = game ? "Running now: " + _c.Games.Names : "No game is running";
+            Demanding.Text = demanding.Count == 0 ? "" : "Demanding now: " + names + "." + (waiting.Length == 0 ? "" : " Cleaning up after " + waiting + " waits for this.");
         }
 
         async void CleanNow(object sender, RoutedEventArgs a)

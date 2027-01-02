@@ -13,6 +13,7 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
     <Compile Include="../External/RogControl/StandbyCore/**/*.cs" LinkBase="StandbyCore" />
+    <Compile Include="../App/NotDemanding.cs" LinkBase="App" />
   </ItemGroup>
   <Target Name="CheckRogControl" BeforeTargets="CoreCompile" Condition="!Exists('../External/RogControl/StandbyCore/StandbyMemory.cs')">
     <Error Text="External/RogControl is empty. Run: git submodule update --init" />
